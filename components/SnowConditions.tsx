@@ -66,6 +66,30 @@ export default function SnowConditionsCard({ conditions }: SnowConditionsProps) 
           </span>
         </div>
       )}
+
+      {/* Data source attribution */}
+      <div className="mt-4 pt-3 border-t border-gray-100">
+        <p className="text-xs text-gray-400 text-center">
+          {conditions.dataSource === 'snotel' ? (
+            <>
+              Snow data from{' '}
+              <a
+                href="https://www.nrcs.usda.gov/wps/portal/wcc/home/snowClimateMonitoring/snowpack/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-powder-500 hover:text-powder-600 underline"
+              >
+                NRCS SNOTEL
+              </a>
+              {conditions.stationName && (
+                <span> ({conditions.stationName} station)</span>
+              )}
+            </>
+          ) : (
+            'Snow data is estimated'
+          )}
+        </p>
+      </div>
     </div>
   );
 }

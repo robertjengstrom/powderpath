@@ -61,6 +61,8 @@ export interface SnowConditions {
   baseDepth: number;
   snowInForecast: number;
   lastUpdated: string;
+  dataSource?: 'snotel' | 'mock';
+  stationName?: string;
 }
 
 export interface DriveConditions {

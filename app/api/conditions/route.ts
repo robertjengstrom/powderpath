@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { DriveConditions, SnowConditions, ResortStatus } from '@/types';
 import { getComprehensiveConditions } from '@/lib/cdot';
+import { getSnotelDataForResort } from '@/lib/snotel';
 
-// Generate snow conditions (still mock until we integrate resort APIs)
-function generateSnowConditions(): SnowConditions {
-  // In the future, this could scrape from resort websites or use OpenSnow API
+// Generate fallback snow conditions when SNOTEL data is unavailable
+function generateFallbackSnowConditions(): SnowConditions {
   return {
     snowfall24h: Math.floor(Math.random() * 12),
     snowfall48h: Math.floor(Math.random() * 18),
@@ -12,7 +12,36 @@ function generateSnowConditions(): SnowConditions {
     baseDepth: 40 + Math.floor(Math.random() * 40),
     snowInForecast: Math.floor(Math.random() * 15),
     lastUpdated: new Date().toISOString(),
+    dataSource: 'mock',
   };
+}
+
+// Fetch real snow conditions from SNOTEL
+async function getSnowConditions(resortSlug?: string): Promise<SnowConditions> {
+  if (!resortSlug) {
+    return generateFallbackSnowConditions();
+  }
+
+  try {
+    const snotelData = await getSnotelDataForResort(resortSlug);
+
+    if (snotelData) {
+      return {
+        snowfall24h: snotelData.snowfall24h,
+        snowfall48h: snotelData.snowfall48h,
+        snowfall7d: snotelData.snowfall7d,
+        baseDepth: snotelData.baseDepth,
+        snowInForecast: 0, // SNOTEL doesn't provide forecasts
+        lastUpdated: snotelData.lastUpdated,
+        dataSource: 'snotel',
+        stationName: snotelData.stationName,
+      };
+    }
+  } catch (error) {
+    console.error('SNOTEL fetch error:', error);
+  }
+
+  return generateFallbackSnowConditions();
 }
 
 // Generate resort status (still mock until we integrate resort APIs)
@@ -106,7 +135,7 @@ export async function GET(request: NextRequest) {
       waypoints,
     };
 
-    const snowConditions = generateSnowConditions();
+    const snowConditions = await getSnowConditions(resortSlug);
     const resortStatus = generateResortStatus();
 
     return NextResponse.json({
@@ -144,7 +173,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       drive: fallbackDrive,
-      snow: generateSnowConditions(),
+      snow: generateFallbackSnowConditions(),
       resort: generateResortStatus(),
       meta: {
         dataSource: 'error',
