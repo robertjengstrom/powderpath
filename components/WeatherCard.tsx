@@ -15,6 +15,7 @@ import {
 
 interface WeatherCardProps {
   forecasts: WeatherForecast[];
+  title?: string;
 }
 
 function getWeatherIcon(condition: WeatherForecast['base']['condition']) {
@@ -49,13 +50,13 @@ function getVisibilityLabel(visibility: 'good' | 'limited' | 'poor') {
   }
 }
 
-export default function WeatherCard({ forecasts }: WeatherCardProps) {
+export default function WeatherCard({ forecasts, title = 'Mountain Weather' }: WeatherCardProps) {
   if (!forecasts || forecasts.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow-md p-6">
         <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <Sun className="w-5 h-5 text-powder-500" />
-          Mountain Weather
+          {title}
         </h2>
         <p className="text-gray-500">Weather data unavailable</p>
       </div>
@@ -66,7 +67,7 @@ export default function WeatherCard({ forecasts }: WeatherCardProps) {
     <div className="bg-white rounded-xl shadow-md p-6">
       <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
         <Sun className="w-5 h-5 text-powder-500" />
-        Mountain Weather
+        {title}
       </h2>
 
       <div className="space-y-6">

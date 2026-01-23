@@ -8,6 +8,7 @@ import Header from '@/components/Header';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import TripSummaryHero from '@/components/TripSummaryHero';
 import DriveConditions from '@/components/DriveConditions';
+import DriveWeatherCard from '@/components/DriveWeatherCard';
 import RouteMap from '@/components/RouteMap';
 import WeatherCard from '@/components/WeatherCard';
 import SnowConditionsCard from '@/components/SnowConditions';
@@ -33,7 +34,9 @@ interface TripData {
   departureType: 'leave' | 'arrive';
   skiStartDate: string;
   skiEndDate: string;
-  weather: WeatherForecast[];
+  allWeather: WeatherForecast[];
+  travelWeather: WeatherForecast | null;
+  skiWeather: WeatherForecast[];
   snow: SnowConditions;
   drive: DriveConditionsType;
   resortStatus: ResortStatus;
@@ -96,12 +99,21 @@ function ResultsContent() {
           waypoints: routeData.waypoints || conditionsData.drive.waypoints,
         };
 
-        const weather = weatherData.forecasts || [];
+        const allWeather: WeatherForecast[] = weatherData.forecasts || [];
         const snow = conditionsData.snow;
         const resortStatus = conditionsData.resort;
 
-        // Generate trip recommendation
-        const recommendation = generateTripRecommendation(weather, snow, drive);
+        // Separate travel day weather from ski day weather
+        const travelWeather = allWeather.find(f => f.date === departureDate) || null;
+
+        // Filter ski day weather (only dates within ski date range)
+        const skiWeather = allWeather.filter(f => {
+          const forecastDate = f.date;
+          return forecastDate >= skiStartDate && forecastDate <= skiEndDate;
+        });
+
+        // Generate trip recommendation with both travel and ski weather
+        const recommendation = generateTripRecommendation(skiWeather, snow, drive, travelWeather);
 
         setTripData({
           resort,
@@ -112,7 +124,9 @@ function ResultsContent() {
           departureType,
           skiStartDate,
           skiEndDate,
-          weather,
+          allWeather,
+          travelWeather,
+          skiWeather,
           snow,
           drive,
           resortStatus,
@@ -196,12 +210,20 @@ function ResultsContent() {
             endLabel={tripData.destAddress}
           />
           <DriveConditions conditions={tripData.drive} />
+          <DriveWeatherCard
+            forecast={tripData.travelWeather}
+            departureDate={tripData.departureDate}
+            departureTime={tripData.departureTime}
+          />
         </div>
 
         {/* Right column - Weather and recommendations */}
         <div className="space-y-6">
           <TripRecommendationsCard recommendations={tripData.recommendation} />
-          <WeatherCard forecasts={tripData.weather} />
+          <WeatherCard
+            forecasts={tripData.skiWeather}
+            title="Mountain Weather (Ski Days)"
+          />
           <SnowConditionsCard conditions={tripData.snow} />
           <ResortStatusCard
             status={tripData.resortStatus}
