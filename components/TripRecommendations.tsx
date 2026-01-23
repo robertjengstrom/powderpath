@@ -24,17 +24,51 @@ export default function TripRecommendationsCard({
         Trip Recommendations
       </h2>
 
-      {/* Best departure time */}
-      <div className="mb-4 p-4 bg-powder-50 rounded-lg">
-        <div className="flex items-center gap-2 mb-1">
-          <Clock className="w-4 h-4 text-powder-600" />
-          <span className="text-sm font-medium text-powder-700">
-            Recommended Departure
+      {/* Departure time recommendation */}
+      <div className={`mb-4 p-4 rounded-lg ${
+        recommendations.departureRecommendation.isGood
+          ? 'bg-green-50'
+          : 'bg-yellow-50'
+      }`}>
+        <div className="flex items-center gap-2 mb-2">
+          <Clock className={`w-4 h-4 ${
+            recommendations.departureRecommendation.isGood
+              ? 'text-green-600'
+              : 'text-yellow-600'
+          }`} />
+          <span className={`text-sm font-medium ${
+            recommendations.departureRecommendation.isGood
+              ? 'text-green-700'
+              : 'text-yellow-700'
+          }`}>
+            Your {recommendations.departureRecommendation.userTime} Departure
           </span>
         </div>
-        <div className="text-2xl font-bold text-powder-800">
-          {recommendations.bestDepartureTime}
-        </div>
+        {recommendations.departureRecommendation.isGood ? (
+          <div className="flex items-start gap-2">
+            <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <div className="text-base font-semibold text-green-800">
+                Looks good!
+              </div>
+              <p className="text-sm text-green-700 mt-1">
+                {recommendations.departureRecommendation.reason}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <div className="text-base font-semibold text-yellow-800">
+                Consider leaving {recommendations.departureRecommendation.suggestedTime}
+              </div>
+              <p className="text-sm text-yellow-700 mt-1">
+                {recommendations.departureRecommendation.reason}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Warnings */}

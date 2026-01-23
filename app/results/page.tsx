@@ -7,15 +7,17 @@ import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import TripSummaryHero from '@/components/TripSummaryHero';
+import TripOverview from '@/components/TripOverview';
 import DriveConditions from '@/components/DriveConditions';
 import DriveWeatherCard from '@/components/DriveWeatherCard';
+import ReturnConditions from '@/components/ReturnConditions';
 import RouteMap from '@/components/RouteMap';
 import WeatherCard from '@/components/WeatherCard';
 import SnowConditionsCard from '@/components/SnowConditions';
 import ResortStatusCard from '@/components/ResortStatus';
 import TripRecommendationsCard from '@/components/TripRecommendations';
 import { getResortBySlug } from '@/lib/resorts';
-import { generateTripRecommendation, formatDisplayDate, formatTime } from '@/lib/utils';
+import { generateTripRecommendation, isMultiDayTrip } from '@/lib/utils';
 import {
   Resort,
   WeatherForecast,
@@ -36,6 +38,7 @@ interface TripData {
   skiEndDate: string;
   allWeather: WeatherForecast[];
   travelWeather: WeatherForecast | null;
+  returnWeather: WeatherForecast | null;
   skiWeather: WeatherForecast[];
   snow: SnowConditions;
   drive: DriveConditionsType;
@@ -112,8 +115,21 @@ function ResultsContent() {
           return forecastDate >= skiStartDate && forecastDate <= skiEndDate;
         });
 
+        // Get return day weather (for multi-day trips, the last ski day is typically return day)
+        const returnWeather = allWeather.find(f => f.date === skiEndDate) || null;
+
         // Generate trip recommendation with both travel and ski weather
-        const recommendation = generateTripRecommendation(skiWeather, snow, drive, travelWeather);
+        const recommendation = generateTripRecommendation(
+          skiWeather,
+          snow,
+          drive,
+          travelWeather,
+          {
+            date: departureDate,
+            time: departureTime,
+            region: resort.region,
+          }
+        );
 
         setTripData({
           resort,
@@ -126,6 +142,7 @@ function ResultsContent() {
           skiEndDate,
           allWeather,
           travelWeather,
+          returnWeather,
           skiWeather,
           snow,
           drive,
@@ -187,17 +204,17 @@ function ResultsContent() {
       />
 
       {/* Trip overview */}
-      <div className="mt-6 bg-white rounded-xl shadow-md p-4 grid md:grid-cols-2 gap-4 text-sm">
-        <div>
-          <span className="text-gray-500">Driving:</span>{' '}
-          <span className="text-slate-700">
-            {formatDisplayDate(tripData.departureDate)} at {formatTime(tripData.departureTime)}
-          </span>
-        </div>
-        <div>
-          <span className="text-gray-500">Staying:</span>{' '}
-          <span className="text-slate-700">{tripData.destAddress}</span>
-        </div>
+      <div className="mt-6">
+        <TripOverview
+          resort={tripData.resort}
+          startAddress={tripData.startAddress}
+          destAddress={tripData.destAddress}
+          departureDate={tripData.departureDate}
+          departureTime={tripData.departureTime}
+          skiStartDate={tripData.skiStartDate}
+          skiEndDate={tripData.skiEndDate}
+          returnWeather={tripData.returnWeather}
+        />
       </div>
 
       {/* Main content grid */}
@@ -215,6 +232,14 @@ function ResultsContent() {
             departureDate={tripData.departureDate}
             departureTime={tripData.departureTime}
           />
+          {/* Return conditions for multi-day trips */}
+          {isMultiDayTrip(tripData.skiStartDate, tripData.skiEndDate) && (
+            <ReturnConditions
+              returnDate={tripData.skiEndDate}
+              returnWeather={tripData.returnWeather}
+              region={tripData.resort.region}
+            />
+          )}
         </div>
 
         {/* Right column - Weather and recommendations */}

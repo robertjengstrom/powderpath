@@ -1,4 +1,4 @@
-import { WeatherForecast, SnowConditions, DriveConditions, TripRecommendation } from '@/types';
+import { WeatherForecast, SnowConditions, DriveConditions, TripRecommendation, DepartureRecommendation } from '@/types';
 
 export function getNextSaturday(): Date {
   const today = new Date();
@@ -43,11 +43,152 @@ export function formatDistance(miles: number): string {
   return `${miles.toFixed(1)} mi`;
 }
 
+export function calculateSkiDays(startDate: string, endDate: string): number {
+  const start = new Date(startDate + 'T00:00:00');
+  const end = new Date(endDate + 'T00:00:00');
+  const diffTime = end.getTime() - start.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  return diffDays;
+}
+
+export function isMultiDayTrip(startDate: string, endDate: string): boolean {
+  return startDate !== endDate;
+}
+
+export function getReturnDayOfWeek(endDate: string): string {
+  const date = new Date(endDate + 'T00:00:00');
+  return date.toLocaleDateString('en-US', { weekday: 'long' });
+}
+
+export function formatShortDate(dateStr: string): string {
+  const date = new Date(dateStr + 'T00:00:00');
+  return date.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+interface DepartureInfo {
+  date: string;
+  time: string;
+  region: 'I-70 Corridor' | 'Front Range' | 'Southwest' | 'Central' | 'North';
+}
+
+function analyzeDepartureTime(
+  departureInfo: DepartureInfo,
+  travelWeather: WeatherForecast | null | undefined,
+  drive: DriveConditions
+): DepartureRecommendation {
+  const { date, time, region } = departureInfo;
+  const departureDate = new Date(date + 'T00:00:00');
+  const dayOfWeek = departureDate.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+  const [hours, minutes] = time.split(':').map(Number);
+  const departureHour = hours + minutes / 60;
+
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+  const isFriday = dayOfWeek === 5;
+  const isSunday = dayOfWeek === 0;
+
+  const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayOfWeek];
+  const userTimeFormatted = formatTime(time);
+
+  // Check for snow during travel
+  const hasTravelSnow = travelWeather?.base.condition === 'snow' || travelWeather?.base.condition === 'heavy-snow';
+
+  // I-70 Corridor has the heaviest ski traffic
+  const isI70Route = region === 'I-70 Corridor';
+
+  // Traffic pattern analysis based on day and route
+  let trafficAnalysis = '';
+  let suggestedTime: string | undefined;
+  let isGood = true;
+
+  if (isI70Route) {
+    // I-70 specific patterns
+    if (isFriday) {
+      // Friday afternoon traffic heading to mountains
+      if (departureHour >= 14 && departureHour < 20) {
+        isGood = false;
+        suggestedTime = 'before 2:00 PM or after 8:00 PM';
+        trafficAnalysis = 'Friday afternoon I-70 westbound traffic is typically heavy from 2-8 PM as weekend skiers head to the mountains';
+      } else if (departureHour < 14) {
+        trafficAnalysis = 'Good timing - you\'ll beat the Friday afternoon rush on I-70';
+      } else {
+        trafficAnalysis = 'Late Friday departure avoids peak traffic';
+      }
+    } else if (isSunday) {
+      // Sunday afternoon traffic heading back
+      if (departureHour >= 12 && departureHour < 18) {
+        trafficAnalysis = `${dayName} afternoon I-70 eastbound is typically congested - but your drive to the mountains should be clear`;
+      } else {
+        trafficAnalysis = `${dayName} traffic on I-70 westbound is typically light`;
+      }
+    } else if (isWeekend) {
+      // Saturday
+      if (departureHour >= 6 && departureHour < 9) {
+        isGood = false;
+        suggestedTime = 'before 6:00 AM';
+        trafficAnalysis = 'Saturday morning I-70 sees heavy ski traffic between 6-9 AM';
+      } else if (departureHour < 6) {
+        trafficAnalysis = 'Early departure beats Saturday ski traffic on I-70';
+      } else {
+        trafficAnalysis = 'Late Saturday departure avoids morning rush to the mountains';
+      }
+    } else {
+      // Weekday
+      if (departureHour >= 7 && departureHour < 9) {
+        trafficAnalysis = `${dayName} morning has some commuter traffic but manageable for I-70`;
+      } else {
+        trafficAnalysis = `${dayName} traffic on I-70 is typically light`;
+      }
+    }
+  } else if (region === 'Front Range') {
+    // US-36/Boulder area (Eldora, Winter Park via Berthoud)
+    if (isWeekend && departureHour >= 7 && departureHour < 10) {
+      trafficAnalysis = `Weekend morning traffic to Front Range resorts is moderate`;
+    } else {
+      trafficAnalysis = `${dayName} traffic to Front Range resorts is typically manageable`;
+    }
+  } else {
+    // Southwest, Central, North - longer drives, less traffic
+    if (isFriday && departureHour >= 16) {
+      trafficAnalysis = `${dayName} afternoon is fine for ${region} resorts - traffic is lighter than I-70 corridor`;
+    } else {
+      trafficAnalysis = `Traffic to ${region} resorts is typically light on ${dayName}s`;
+    }
+  }
+
+  // Add weather considerations
+  if (hasTravelSnow) {
+    if (isGood) {
+      trafficAnalysis += '. Snow expected during travel - allow extra time';
+    } else {
+      trafficAnalysis += '. Additionally, snow expected during travel';
+    }
+  }
+
+  // Add drive duration context for very long drives
+  if (drive.duration > 180 && departureHour >= 14) {
+    if (isGood && !suggestedTime) {
+      trafficAnalysis += `. With a ${Math.round(drive.duration / 60)}-hour drive, consider an earlier departure to arrive before dark`;
+    }
+  }
+
+  return {
+    isGood,
+    userTime: userTimeFormatted,
+    suggestedTime,
+    reason: trafficAnalysis,
+  };
+}
+
 export function generateTripRecommendation(
   skiWeather: WeatherForecast[],
   snow: SnowConditions,
   drive: DriveConditions,
-  travelWeather?: WeatherForecast | null
+  travelWeather?: WeatherForecast | null,
+  departureInfo?: DepartureInfo
 ): TripRecommendation {
   const gearRecommendations: string[] = [];
   const warnings: string[] = [];
@@ -158,16 +299,18 @@ export function generateTripRecommendation(
     parkingSuggestion = 'With a longer drive, consider staying overnight near the resort.';
   }
 
-  // Best departure time (consider travel weather)
-  const baseDepartureHour = 6;
-  let extraMinutes = Math.floor(drive.duration / 60) > 2 ? 30 : 0;
-  // Add more buffer time if snow expected during travel
-  if (hasTravelSnow) {
-    extraMinutes += 30;
+  // Analyze departure time based on user's chosen time
+  let departureRecommendation: DepartureRecommendation;
+  if (departureInfo) {
+    departureRecommendation = analyzeDepartureTime(departureInfo, travelWeather, drive);
+  } else {
+    // Fallback if no departure info provided
+    departureRecommendation = {
+      isGood: true,
+      userTime: 'Not specified',
+      reason: 'Check CDOT for current traffic conditions',
+    };
   }
-  const departureHour = baseDepartureHour - Math.floor(extraMinutes / 60);
-  const remainingMinutes = extraMinutes % 60;
-  const bestDepartureTime = `${departureHour}:${remainingMinutes.toString().padStart(2, '0')} AM`;
 
   tips.push('Check CDOT for real-time road updates before leaving');
   tips.push('Keep your gas tank at least half full in mountain driving');
@@ -176,7 +319,7 @@ export function generateTripRecommendation(
     overallRating,
     ratingLabel,
     ratingSummary,
-    bestDepartureTime,
+    departureRecommendation,
     gearRecommendations,
     warnings,
     tips,
