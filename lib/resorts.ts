@@ -8,7 +8,9 @@ export const resorts: Resort[] = [
     address: '28194 US-6, Dillon, CO 80435',
     elevation: { base: 10780, summit: 13050 },
     website: 'https://www.arapahoebasin.com',
+    snowReportUrl: 'https://www.arapahoebasin.com/snow-conditions/',
     region: 'I-70 Corridor',
+    nearbyTown: 'Dillon/Silverthorne',
   },
   {
     name: 'Aspen Snowmass',
@@ -17,7 +19,9 @@ export const resorts: Resort[] = [
     address: '38 Village Square, Snowmass Village, CO 81615',
     elevation: { base: 8104, summit: 12510 },
     website: 'https://www.aspensnowmass.com',
+    snowReportUrl: 'https://www.aspensnowmass.com/our-mountains/snow-report',
     region: 'Central',
+    nearbyTown: 'Aspen',
   },
   {
     name: 'Beaver Creek',
@@ -26,7 +30,9 @@ export const resorts: Resort[] = [
     address: '210 Beaver Creek Plaza, Beaver Creek, CO 81620',
     elevation: { base: 8100, summit: 11440 },
     website: 'https://www.beavercreek.com',
+    snowReportUrl: 'https://www.beavercreek.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
+    nearbyTown: 'Avon/Vail',
   },
   {
     name: 'Breckenridge',
@@ -35,7 +41,9 @@ export const resorts: Resort[] = [
     address: '1599 Ski Hill Rd, Breckenridge, CO 80424',
     elevation: { base: 9600, summit: 12998 },
     website: 'https://www.breckenridge.com',
+    snowReportUrl: 'https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
+    nearbyTown: 'Breckenridge',
   },
   {
     name: 'Copper Mountain',
@@ -44,7 +52,9 @@ export const resorts: Resort[] = [
     address: '209 Ten Mile Circle, Frisco, CO 80443',
     elevation: { base: 9712, summit: 12313 },
     website: 'https://www.coppercolorado.com',
+    snowReportUrl: 'https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report',
     region: 'I-70 Corridor',
+    nearbyTown: 'Frisco',
   },
   {
     name: 'Crested Butte',
@@ -53,7 +63,9 @@ export const resorts: Resort[] = [
     address: '12 Snowmass Rd, Crested Butte, CO 81225',
     elevation: { base: 9375, summit: 12162 },
     website: 'https://www.skicb.com',
+    snowReportUrl: 'https://www.skicb.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'Southwest',
+    nearbyTown: 'Crested Butte',
   },
   {
     name: 'Eldora',
@@ -62,7 +74,9 @@ export const resorts: Resort[] = [
     address: '2861 Eldora Ski Rd, Nederland, CO 80466',
     elevation: { base: 9200, summit: 10800 },
     website: 'https://www.eldora.com',
+    snowReportUrl: 'https://www.eldora.com/the-mountain/conditions-weather',
     region: 'Front Range',
+    nearbyTown: 'Nederland/Boulder',
   },
   {
     name: 'Keystone',
@@ -71,7 +85,9 @@ export const resorts: Resort[] = [
     address: '100 Dercum Square, Keystone, CO 80435',
     elevation: { base: 9280, summit: 12408 },
     website: 'https://www.keystoneresort.com',
+    snowReportUrl: 'https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
+    nearbyTown: 'Dillon/Silverthorne',
   },
   {
     name: 'Loveland',
@@ -80,7 +96,9 @@ export const resorts: Resort[] = [
     address: 'I-70 Exit 216, Georgetown, CO 80444',
     elevation: { base: 10800, summit: 13010 },
     website: 'https://skiloveland.com',
+    snowReportUrl: 'https://skiloveland.com/trail-lift-report/',
     region: 'I-70 Corridor',
+    nearbyTown: 'Georgetown/Silver Plume',
   },
   {
     name: 'Monarch Mountain',
@@ -89,7 +107,9 @@ export const resorts: Resort[] = [
     address: '23715 US-50, Salida, CO 81201',
     elevation: { base: 10790, summit: 11952 },
     website: 'https://skimonarch.com',
+    snowReportUrl: 'https://skimonarch.com/snow-report/',
     region: 'Central',
+    nearbyTown: 'Salida',
   },
   {
     name: 'Purgatory',
@@ -98,7 +118,9 @@ export const resorts: Resort[] = [
     address: '1 Skier Place, Durango, CO 81301',
     elevation: { base: 8793, summit: 10822 },
     website: 'https://www.purgatoryresort.com',
+    snowReportUrl: 'https://www.purgatoryresort.com/the-mountain/conditions-weather/snow-report',
     region: 'Southwest',
+    nearbyTown: 'Durango',
   },
   {
     name: 'Ski Cooper',
@@ -107,7 +129,9 @@ export const resorts: Resort[] = [
     address: '232 County Rd 29, Leadville, CO 80461',
     elevation: { base: 10500, summit: 11700 },
     website: 'https://skicooper.com',
+    snowReportUrl: 'https://skicooper.com/snow-report/',
     region: 'Central',
+    nearbyTown: 'Leadville',
   },
   {
     name: 'Steamboat',
@@ -116,7 +140,9 @@ export const resorts: Resort[] = [
     address: '2305 Mt Werner Cir, Steamboat Springs, CO 80487',
     elevation: { base: 6900, summit: 10568 },
     website: 'https://www.steamboat.com',
+    snowReportUrl: 'https://www.steamboat.com/the-mountain/mountain-report',
     region: 'North',
+    nearbyTown: 'Steamboat Springs',
   },
   {
     name: 'Telluride',
@@ -125,7 +151,9 @@ export const resorts: Resort[] = [
     address: '565 Mountain Village Blvd, Telluride, CO 81435',
     elevation: { base: 8725, summit: 13150 },
     website: 'https://www.tellurideskiresort.com',
+    snowReportUrl: 'https://www.tellurideskiresort.com/the-mountain/snow-report/',
     region: 'Southwest',
+    nearbyTown: 'Telluride',
   },
   {
     name: 'Vail',
@@ -134,7 +162,9 @@ export const resorts: Resort[] = [
     address: '395 E Lionshead Cir, Vail, CO 81657',
     elevation: { base: 8120, summit: 11570 },
     website: 'https://www.vail.com',
+    snowReportUrl: 'https://www.vail.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
+    nearbyTown: 'Vail',
   },
   {
     name: 'Winter Park',
@@ -143,7 +173,9 @@ export const resorts: Resort[] = [
     address: '85 Parsenn Rd, Winter Park, CO 80482',
     elevation: { base: 9000, summit: 12060 },
     website: 'https://www.winterparkresort.com',
+    snowReportUrl: 'https://www.winterparkresort.com/the-mountain/mountain-report',
     region: 'Front Range',
+    nearbyTown: 'Winter Park/Fraser',
   },
   {
     name: 'Wolf Creek',
@@ -152,7 +184,9 @@ export const resorts: Resort[] = [
     address: 'Highway 160, Pagosa Springs, CO 81147',
     elevation: { base: 10300, summit: 11904 },
     website: 'https://wolfcreekski.com',
+    snowReportUrl: 'https://wolfcreekski.com/snow-report/',
     region: 'Southwest',
+    nearbyTown: 'Pagosa Springs',
   },
 ];
 

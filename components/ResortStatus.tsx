@@ -1,40 +1,11 @@
 'use client';
 
 import { ResortStatus as ResortStatusType, Resort } from '@/types';
-import { Mountain, ExternalLink } from 'lucide-react';
+import { Mountain, ExternalLink, AlertCircle } from 'lucide-react';
 
 interface ResortStatusProps {
   status: ResortStatusType;
   resort: Resort;
-}
-
-function ProgressBar({
-  current,
-  total,
-  label,
-}: {
-  current: number;
-  total: number;
-  label: string;
-}) {
-  const percentage = (current / total) * 100;
-
-  return (
-    <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-semibold text-slate-800">
-          {current} / {total}
-        </span>
-      </div>
-      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-powder-500 rounded-full transition-all"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-    </div>
-  );
 }
 
 export default function ResortStatusCard({ status, resort }: ResortStatusProps) {
@@ -45,37 +16,39 @@ export default function ResortStatusCard({ status, resort }: ResortStatusProps) 
         Resort Status
       </h2>
 
-      <div className="space-y-4 mb-6">
-        <ProgressBar
-          current={status.liftsOpen}
-          total={status.liftsTotal}
-          label="Lifts Open"
-        />
-        <ProgressBar
-          current={status.runsOpen}
-          total={status.runsTotal}
-          label="Runs Open"
-        />
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm text-amber-800 font-medium">
+              Live data not available
+            </p>
+            <p className="text-sm text-amber-700 mt-1">
+              Check the resort website for current lift and run status.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div className="flex justify-between items-center text-sm border-t border-gray-100 pt-4">
-        <span className="text-gray-600">Terrain Parks</span>
-        <span className="font-semibold text-slate-800">{status.terrainParks} open</span>
-      </div>
+      <a
+        href={resort.snowReportUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-powder-600 text-white rounded-lg hover:bg-powder-700 transition-colors font-semibold"
+      >
+        View {resort.name} Snow Report
+        <ExternalLink className="w-4 h-4" />
+      </a>
 
       <a
         href={resort.website}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 flex items-center justify-center gap-2 w-full py-2 px-4 bg-powder-50 text-powder-700 rounded-lg hover:bg-powder-100 transition-colors font-medium"
+        className="mt-3 flex items-center justify-center gap-2 w-full py-2 px-4 bg-powder-50 text-powder-700 rounded-lg hover:bg-powder-100 transition-colors font-medium text-sm"
       >
-        View Official Conditions
+        Resort Website
         <ExternalLink className="w-4 h-4" />
       </a>
-
-      <p className="mt-3 text-xs text-gray-400 text-center">
-        Note: Status data is placeholder. Check resort website for real-time information.
-      </p>
     </div>
   );
 }

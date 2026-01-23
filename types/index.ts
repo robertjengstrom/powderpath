@@ -11,7 +11,9 @@ export interface Resort {
     summit: number;
   };
   website: string;
+  snowReportUrl: string;
   region: 'I-70 Corridor' | 'Front Range' | 'Southwest' | 'Central' | 'North';
+  nearbyTown?: string;
 }
 
 export interface TripPlan {
@@ -108,11 +110,18 @@ export interface ResortStatus {
   lastUpdated: string;
 }
 
+export interface DepartureRecommendation {
+  isGood: boolean;
+  userTime: string;
+  suggestedTime?: string;
+  reason: string;
+}
+
 export interface TripRecommendation {
   overallRating: 'green' | 'yellow' | 'orange' | 'red';
   ratingLabel: string;
   ratingSummary: string;
-  bestDepartureTime: string;
+  departureRecommendation: DepartureRecommendation;
   gearRecommendations: string[];
   warnings: string[];
   tips: string[];
