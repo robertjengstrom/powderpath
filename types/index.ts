@@ -1,0 +1,124 @@
+export interface Resort {
+  name: string;
+  slug: string;
+  location: {
+    lat: number;
+    lng: number;
+  };
+  address: string;
+  elevation: {
+    base: number;
+    summit: number;
+  };
+  website: string;
+  region: 'I-70 Corridor' | 'Front Range' | 'Southwest' | 'Central' | 'North';
+}
+
+export interface TripPlan {
+  startAddress: string;
+  startLocation: {
+    lat: number;
+    lng: number;
+  };
+  resort: Resort;
+  dates: {
+    start: string;
+    end: string;
+  };
+  departureTime: string;
+  departureType: 'leave' | 'arrive';
+}
+
+export interface WeatherForecast {
+  date: string;
+  base: {
+    tempHigh: number;
+    tempLow: number;
+    feelsLike: number;
+    windSpeed: number;
+    windDirection: string;
+    precipChance: number;
+    condition: 'clear' | 'partly-cloudy' | 'cloudy' | 'snow' | 'heavy-snow' | 'rain' | 'mixed';
+    description: string;
+  };
+  summit: {
+    tempHigh: number;
+    tempLow: number;
+    feelsLike: number;
+    windSpeed: number;
+    windDirection: string;
+    precipChance: number;
+    condition: 'clear' | 'partly-cloudy' | 'cloudy' | 'snow' | 'heavy-snow' | 'rain' | 'mixed';
+    description: string;
+  };
+  visibility: 'good' | 'limited' | 'poor';
+}
+
+export interface SnowConditions {
+  snowfall24h: number;
+  snowfall48h: number;
+  snowfall7d: number;
+  baseDepth: number;
+  snowInForecast: number;
+  lastUpdated: string;
+}
+
+export interface DriveConditions {
+  distance: number;
+  duration: number;
+  routeStatus: 'clear' | 'caution' | 'hazardous';
+  chainLaw: boolean;
+  incidents: Incident[];
+  trafficCameras: TrafficCamera[];
+  alternativeRoutes: AlternativeRoute[];
+  waypoints: [number, number][];
+}
+
+export interface Incident {
+  id: string;
+  type: 'closure' | 'accident' | 'construction' | 'weather';
+  description: string;
+  location: string;
+  severity: 'low' | 'medium' | 'high';
+}
+
+export interface TrafficCamera {
+  id: string;
+  name: string;
+  location: string;
+  imageUrl: string;
+  lastUpdated: string;
+}
+
+export interface AlternativeRoute {
+  name: string;
+  distance: number;
+  duration: number;
+  status: 'clear' | 'caution' | 'hazardous';
+}
+
+export interface ResortStatus {
+  liftsOpen: number;
+  liftsTotal: number;
+  runsOpen: number;
+  runsTotal: number;
+  terrainParks: number;
+  lastUpdated: string;
+}
+
+export interface TripRecommendation {
+  overallRating: 'green' | 'yellow' | 'orange' | 'red';
+  ratingLabel: string;
+  ratingSummary: string;
+  bestDepartureTime: string;
+  gearRecommendations: string[];
+  warnings: string[];
+  tips: string[];
+  parkingSuggestion: string;
+}
+
+export interface GeocodingResult {
+  displayName: string;
+  lat: number;
+  lng: number;
+}
