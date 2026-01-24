@@ -1,3 +1,13 @@
+export interface TerrainBreakdown {
+  green: number;  // percentage
+  blue: number;   // percentage
+  black: number;  // percentage
+  doubleBlack: number; // percentage
+  beginnerArea?: string;
+  familyAmenities?: string[];
+  skiSchoolUrl?: string;
+}
+
 export interface Resort {
   name: string;
   slug: string;
@@ -16,6 +26,7 @@ export interface Resort {
   nearbyTown?: string;
   boundingBox?: { north: number; south: number; east: number; west: number };
   trailMapUrl?: string;
+  terrain?: TerrainBreakdown;
 }
 
 export interface TripPlan {
@@ -192,4 +203,35 @@ export interface QuickLink {
   label: string;
   url: string;
   icon: 'restaurant' | 'coffee' | 'grocery' | 'hotspring' | 'bar' | 'shopping';
+}
+
+// Pass and Resort Types for Mountains Feature
+export type PassType = 'epic' | 'ikon' | 'independent';
+export type PassTier =
+  | 'Epic Pass'
+  | 'Epic Local'
+  | 'Epic Day'
+  | 'Ikon Pass'
+  | 'Ikon Base'
+  | 'Ikon Session'
+  | 'Independent';
+export type ResortRegion = 'i70' | 'frontRange' | 'southwest' | 'central' | 'north';
+
+export interface ExtendedResort extends Resort {
+  passType: PassType;
+  passTier: PassTier;
+  nickname?: string;
+  description: string;
+  averageSnowfall: number; // inches per year
+  acres: number;
+  runs: number;
+  lifts: number;
+  vertical: number; // feet
+  longestRun?: string;
+  features: string[];
+  bestFor: string[];
+  knownFor: string;
+  liftTicketUrl?: string;
+  webcamUrl?: string;
+  heroImage?: string;
 }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Mountain,
   Snowflake,
@@ -402,6 +403,14 @@ export default function Home() {
 
         {/* Footer */}
         <footer className="relative z-10 max-w-4xl mx-auto px-4 py-8 pb-28 md:pb-8 text-center text-sm text-slate-500">
+          <p className="mb-4">
+            <Link
+              href="/mountains"
+              className="text-powder-600 hover:text-powder-700 font-medium"
+            >
+              Explore all 17 Colorado Ski Resorts
+            </Link>
+          </p>
           <p>
             Data from National Weather Service, CDOT, and resort websites.
             <br className="md:hidden" />
