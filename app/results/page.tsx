@@ -9,8 +9,10 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import TripSummaryHero from '@/components/TripSummaryHero';
 import GettingThere from '@/components/sections/GettingThere';
 import OnTheMountain from '@/components/sections/OnTheMountain';
+import WhileYoureThere from '@/components/sections/WhileYoureThere';
 import GettingHome from '@/components/sections/GettingHome';
 import { getResortBySlug } from '@/lib/resorts';
+import { getTownsForResort } from '@/lib/resortTowns';
 import { generateTripRecommendation, isMultiDayTrip, calculateSkiDays } from '@/lib/utils';
 import {
   Resort,
@@ -19,6 +21,8 @@ import {
   DriveConditions as DriveConditionsType,
   ResortStatus,
   TripRecommendation,
+  LocalEvent,
+  ResortTown,
 } from '@/types';
 
 interface TripData {
@@ -38,6 +42,8 @@ interface TripData {
   drive: DriveConditionsType;
   resortStatus: ResortStatus;
   recommendation: TripRecommendation;
+  localEvents: LocalEvent[];
+  nearbyTowns: ResortTown[];
 }
 
 function TripSummaryBar({ tripData }: { tripData: TripData }) {
@@ -103,8 +109,11 @@ function ResultsContent() {
           throw new Error('Resort not found');
         }
 
+        // Get nearby towns for this resort
+        const nearbyTowns = getTownsForResort(resortSlug);
+
         // Fetch all data in parallel
-        const [weatherRes, conditionsRes, routeRes] = await Promise.all([
+        const [weatherRes, conditionsRes, routeRes, eventsRes] = await Promise.all([
           fetch(
             `/api/weather?lat=${resort.location.lat}&lng=${resort.location.lng}&baseElevation=${resort.elevation.base}&summitElevation=${resort.elevation.summit}`
           ),
@@ -114,11 +123,15 @@ function ResultsContent() {
           fetch(
             `/api/route?startLat=${startLat}&startLng=${startLng}&endLat=${destLat}&endLng=${destLng}`
           ),
+          fetch(
+            `/api/events?resort=${resortSlug}&startDate=${skiStartDate}&endDate=${skiEndDate}`
+          ),
         ]);
 
         const weatherData = await weatherRes.json();
         const conditionsData = await conditionsRes.json();
         const routeData = await routeRes.json();
+        const eventsData = await eventsRes.json();
 
         // Merge route data into drive conditions
         const drive: DriveConditionsType = {
@@ -174,6 +187,8 @@ function ResultsContent() {
           drive,
           resortStatus,
           recommendation,
+          localEvents: eventsData.events || [],
+          nearbyTowns,
         });
       } catch (err) {
         console.error('Error fetching trip data:', err);
@@ -257,7 +272,15 @@ function ResultsContent() {
         recommendations={tripData.recommendation}
       />
 
-      {/* SECTION 3: Getting Home (only for multi-day trips) */}
+      {/* SECTION 3: While You're There */}
+      <WhileYoureThere
+        events={tripData.localEvents}
+        towns={tripData.nearbyTowns}
+        primaryTownName={tripData.nearbyTowns[0]?.name || tripData.resort.nearbyTown || 'the area'}
+        tourismUrl={tripData.nearbyTowns[0]?.tourismUrl}
+      />
+
+      {/* SECTION 4: Getting Home (only for multi-day trips) */}
       {showGettingHome && (
         <GettingHome
           returnDate={tripData.skiEndDate}

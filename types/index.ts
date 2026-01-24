@@ -161,3 +161,35 @@ export interface TrailMapData {
   source: 'osm' | 'fallback';
   trailMapUrl?: string;
 }
+
+// Local Events Types
+export type EventType = 'music' | 'festival' | 'market' | 'art' | 'food' | 'sports' | 'community' | 'holiday';
+
+export interface LocalEvent {
+  id: string;
+  name: string;
+  date: string;
+  endDate?: string;
+  time?: string;
+  location: string;
+  town: string;
+  type: EventType;
+  description: string;
+  url?: string;
+  recurring?: 'weekly' | 'monthly' | 'annual';
+  recurringDay?: number; // 0-6 for day of week, 1-28 for day of month
+}
+
+export interface ResortTown {
+  name: string;
+  slug: string;
+  location: { lat: number; lng: number };
+  tourismUrl?: string;
+  quickLinks: QuickLink[];
+}
+
+export interface QuickLink {
+  label: string;
+  url: string;
+  icon: 'restaurant' | 'coffee' | 'grocery' | 'hotspring' | 'bar' | 'shopping';
+}
