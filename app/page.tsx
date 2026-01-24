@@ -198,11 +198,11 @@ export default function Home() {
           </div>
 
           {/* Trip planner form - frosted glass card */}
-          <form onSubmit={handleSubmit} className="relative">
+          <form onSubmit={handleSubmit} className="relative z-10">
             {/* Frosted glass background */}
             <div className="absolute inset-0 frosted-glass rounded-3xl glow-border" />
 
-            <div className="relative bg-gradient-to-b from-white/70 to-white/90 rounded-3xl shadow-2xl border border-white/50 overflow-hidden backdrop-blur-sm">
+            <div className="relative bg-gradient-to-b from-white/70 to-white/90 rounded-3xl shadow-2xl border border-white/50 backdrop-blur-sm">
               {/* Section 1: Drive Details */}
               <div className="p-6 md:p-8">
                 <div className="flex items-center gap-3 mb-6">
@@ -364,7 +364,7 @@ export default function Home() {
           {/* Feature highlights with animations */}
           <div
             ref={featureCardsRef}
-            className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5"
+            className="relative z-0 mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5"
           >
             <FeatureCard
               icon={<Route className="w-7 h-7" />}
