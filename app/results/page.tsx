@@ -3,21 +3,15 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Mountain } from 'lucide-react';
 import Header from '@/components/Header';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import TripSummaryHero from '@/components/TripSummaryHero';
-import TripOverview from '@/components/TripOverview';
-import DriveConditions from '@/components/DriveConditions';
-import DriveWeatherCard from '@/components/DriveWeatherCard';
-import ReturnConditions from '@/components/ReturnConditions';
-import RouteMap from '@/components/RouteMap';
-import WeatherCard from '@/components/WeatherCard';
-import SnowConditionsCard from '@/components/SnowConditions';
-import ResortStatusCard from '@/components/ResortStatus';
-import TripRecommendationsCard from '@/components/TripRecommendations';
+import GettingThere from '@/components/sections/GettingThere';
+import OnTheMountain from '@/components/sections/OnTheMountain';
+import GettingHome from '@/components/sections/GettingHome';
 import { getResortBySlug } from '@/lib/resorts';
-import { generateTripRecommendation, isMultiDayTrip } from '@/lib/utils';
+import { generateTripRecommendation, isMultiDayTrip, calculateSkiDays } from '@/lib/utils';
 import {
   Resort,
   WeatherForecast,
@@ -44,6 +38,38 @@ interface TripData {
   drive: DriveConditionsType;
   resortStatus: ResortStatus;
   recommendation: TripRecommendation;
+}
+
+function TripSummaryBar({ tripData }: { tripData: TripData }) {
+  const isMultiDay = isMultiDayTrip(tripData.skiStartDate, tripData.skiEndDate);
+  const skiDays = calculateSkiDays(tripData.skiStartDate, tripData.skiEndDate);
+
+  return (
+    <div className="bg-slate-50 rounded-xl p-4 mb-8 flex flex-wrap items-center gap-4 text-sm">
+      <div className="flex items-center gap-2 text-slate-600">
+        <Calendar className="w-4 h-4" />
+        <span>
+          {isMultiDay ? `${skiDays}-day trip` : 'Day trip'}
+        </span>
+      </div>
+      <div className="w-px h-4 bg-slate-300 hidden sm:block" />
+      <div className="flex items-center gap-2 text-slate-600">
+        <Mountain className="w-4 h-4" />
+        <span>
+          {skiDays} ski {skiDays === 1 ? 'day' : 'days'}
+        </span>
+      </div>
+      {tripData.resort.nearbyTown && (
+        <>
+          <div className="w-px h-4 bg-slate-300 hidden sm:block" />
+          <div className="flex items-center gap-2 text-slate-600">
+            <MapPin className="w-4 h-4" />
+            <span>Near {tripData.resort.nearbyTown}</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 function ResultsContent() {
@@ -184,6 +210,8 @@ function ResultsContent() {
     );
   }
 
+  const showGettingHome = isMultiDayTrip(tripData.skiStartDate, tripData.skiEndDate);
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Back link */}
@@ -203,59 +231,40 @@ function ResultsContent() {
         recommendation={tripData.recommendation}
       />
 
-      {/* Trip overview */}
+      {/* Trip summary bar */}
       <div className="mt-6">
-        <TripOverview
-          resort={tripData.resort}
-          startAddress={tripData.startAddress}
-          destAddress={tripData.destAddress}
-          departureDate={tripData.departureDate}
-          departureTime={tripData.departureTime}
-          skiStartDate={tripData.skiStartDate}
-          skiEndDate={tripData.skiEndDate}
+        <TripSummaryBar tripData={tripData} />
+      </div>
+
+      {/* SECTION 1: Getting There */}
+      <GettingThere
+        departureDate={tripData.departureDate}
+        departureTime={tripData.departureTime}
+        drive={tripData.drive}
+        travelWeather={tripData.travelWeather}
+        startAddress={tripData.startAddress}
+        destAddress={tripData.destAddress}
+      />
+
+      {/* SECTION 2: On the Mountain */}
+      <OnTheMountain
+        resort={tripData.resort}
+        skiStartDate={tripData.skiStartDate}
+        skiEndDate={tripData.skiEndDate}
+        skiWeather={tripData.skiWeather}
+        snow={tripData.snow}
+        resortStatus={tripData.resortStatus}
+        recommendations={tripData.recommendation}
+      />
+
+      {/* SECTION 3: Getting Home (only for multi-day trips) */}
+      {showGettingHome && (
+        <GettingHome
+          returnDate={tripData.skiEndDate}
           returnWeather={tripData.returnWeather}
+          region={tripData.resort.region}
         />
-      </div>
-
-      {/* Main content grid */}
-      <div className="mt-8 grid lg:grid-cols-3 gap-6">
-        {/* Left column - Drive conditions and map */}
-        <div className="lg:col-span-2 space-y-6">
-          <RouteMap
-            waypoints={tripData.drive.waypoints}
-            startLabel={tripData.startAddress}
-            endLabel={tripData.destAddress}
-          />
-          <DriveConditions conditions={tripData.drive} />
-          <DriveWeatherCard
-            forecast={tripData.travelWeather}
-            departureDate={tripData.departureDate}
-            departureTime={tripData.departureTime}
-          />
-          {/* Return conditions for multi-day trips */}
-          {isMultiDayTrip(tripData.skiStartDate, tripData.skiEndDate) && (
-            <ReturnConditions
-              returnDate={tripData.skiEndDate}
-              returnWeather={tripData.returnWeather}
-              region={tripData.resort.region}
-            />
-          )}
-        </div>
-
-        {/* Right column - Weather and recommendations */}
-        <div className="space-y-6">
-          <TripRecommendationsCard recommendations={tripData.recommendation} />
-          <WeatherCard
-            forecasts={tripData.skiWeather}
-            title="Mountain Weather (Ski Days)"
-          />
-          <SnowConditionsCard conditions={tripData.snow} />
-          <ResortStatusCard
-            status={tripData.resortStatus}
-            resort={tripData.resort}
-          />
-        </div>
-      </div>
+      )}
     </div>
   );
 }
