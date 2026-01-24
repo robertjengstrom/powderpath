@@ -14,6 +14,8 @@ export interface Resort {
   snowReportUrl: string;
   region: 'I-70 Corridor' | 'Front Range' | 'Southwest' | 'Central' | 'North';
   nearbyTown?: string;
+  boundingBox?: { north: number; south: number; east: number; west: number };
+  trailMapUrl?: string;
 }
 
 export interface TripPlan {
@@ -132,4 +134,30 @@ export interface GeocodingResult {
   displayName: string;
   lat: number;
   lng: number;
+}
+
+// Trail Map Types
+export type TrailDifficulty = 'novice' | 'easy' | 'intermediate' | 'advanced' | 'expert' | 'freeride' | 'unknown';
+
+export interface SkiRun {
+  id: string;
+  name: string;
+  difficulty: TrailDifficulty;
+  geometry: [number, number][];
+  ref?: string;
+}
+
+export interface SkiLift {
+  id: string;
+  name: string;
+  type: 'chair_lift' | 'gondola' | 'drag_lift' | 'cable_car' | 'magic_carpet' | 'other';
+  geometry: [number, number][];
+}
+
+export interface TrailMapData {
+  runs: SkiRun[];
+  lifts: SkiLift[];
+  bounds: { north: number; south: number; east: number; west: number } | null;
+  source: 'osm' | 'fallback';
+  trailMapUrl?: string;
 }

@@ -44,6 +44,8 @@ export const resorts: Resort[] = [
     snowReportUrl: 'https://www.breckenridge.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
     nearbyTown: 'Breckenridge',
+    boundingBox: { north: 39.505, south: 39.455, east: -106.01, west: -106.08 },
+    trailMapUrl: 'https://www.breckenridge.com/the-mountain/mountain-conditions/trail-map.aspx',
   },
   {
     name: 'Copper Mountain',
@@ -55,6 +57,8 @@ export const resorts: Resort[] = [
     snowReportUrl: 'https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report',
     region: 'I-70 Corridor',
     nearbyTown: 'Frisco',
+    boundingBox: { north: 39.515, south: 39.485, east: -106.125, west: -106.175 },
+    trailMapUrl: 'https://www.coppercolorado.com/the-mountain/trail-map',
   },
   {
     name: 'Crested Butte',
@@ -88,6 +92,8 @@ export const resorts: Resort[] = [
     snowReportUrl: 'https://www.keystoneresort.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     region: 'I-70 Corridor',
     nearbyTown: 'Dillon/Silverthorne',
+    boundingBox: { north: 39.62, south: 39.58, east: -105.92, west: -105.98 },
+    trailMapUrl: 'https://www.keystoneresort.com/the-mountain/mountain-conditions/trail-map.aspx',
   },
   {
     name: 'Loveland',
@@ -110,6 +116,8 @@ export const resorts: Resort[] = [
     snowReportUrl: 'https://skimonarch.com/snow-report/',
     region: 'Central',
     nearbyTown: 'Salida',
+    boundingBox: { north: 38.525, south: 38.50, east: -106.315, west: -106.35 },
+    trailMapUrl: 'https://skimonarch.com/the-mountain/trail-map/',
   },
   {
     name: 'Purgatory',
@@ -200,4 +208,12 @@ export function searchResorts(query: string): Resort[] {
     r.name.toLowerCase().includes(lowerQuery) ||
     r.region.toLowerCase().includes(lowerQuery)
   );
+}
+
+export function hasTrailMapData(resort: Resort): boolean {
+  return !!resort.boundingBox;
+}
+
+export function getTrailMapUrl(resort: Resort): string | undefined {
+  return resort.trailMapUrl || `${resort.website}/trail-map`;
 }
