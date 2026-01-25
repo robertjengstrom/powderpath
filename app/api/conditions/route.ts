@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { DriveConditions, SnowConditions, ResortStatus } from '@/types';
-import { getComprehensiveConditions } from '@/lib/cdot';
+import { DriveConditions, SnowConditions, ResortStatus, RouteComparison } from '@/types';
+import {
+  getComprehensiveConditions,
+  getRouteComparison,
+  fetchCDOTCameras,
+  fetchCDOTRoadConditions,
+  hasValidApiKey,
+} from '@/lib/cdot';
 import { getSnotelDataForResort } from '@/lib/snotel';
 
 // Generate fallback snow conditions when SNOTEL data is unavailable
@@ -66,6 +72,16 @@ export async function GET(request: NextRequest) {
   const endLat = parseFloat(searchParams.get('endLat') || '0');
   const endLng = parseFloat(searchParams.get('endLng') || '0');
   const resortSlug = searchParams.get('resort') || undefined;
+  const includeAlternatives = searchParams.get('includeAlternatives') === 'true';
+
+  console.log('[Conditions API] Request received:', {
+    startLat,
+    startLng,
+    endLat,
+    endLng,
+    resortSlug,
+    includeAlternatives,
+  });
 
   if (!startLat || !startLng || !endLat || !endLng) {
     return NextResponse.json(
@@ -83,6 +99,21 @@ export async function GET(request: NextRequest) {
       endLng,
       resortSlug
     );
+
+    // Determine route highways for filtering
+    const routeHighways = cdotConditions.route?.highways || [];
+
+    // Fetch cameras and road conditions from authenticated API (if key available)
+    const [apiCameras, apiRoadConditions] = await Promise.all([
+      fetchCDOTCameras(routeHighways),
+      fetchCDOTRoadConditions(routeHighways),
+    ]);
+
+    console.log('[Conditions API] API data fetched:', {
+      hasApiKey: hasValidApiKey(),
+      camerasCount: apiCameras.length,
+      roadConditionsCount: apiRoadConditions.length,
+    });
 
     // Calculate approximate distance using Haversine formula
     const R = 3959; // Earth's radius in miles
@@ -111,6 +142,9 @@ export async function GET(request: NextRequest) {
       ]);
     }
 
+    // Use API cameras if available, otherwise fall back to pass-based cameras
+    const cameras = apiCameras.length > 0 ? apiCameras : cdotConditions.cameras;
+
     const driveConditions: DriveConditions = {
       distance: Math.round(distance * 10) / 10,
       duration,
@@ -128,9 +162,7 @@ export async function GET(request: NextRequest) {
               severity: 'low',
             },
           ],
-      trafficCameras: cdotConditions.cameras.length > 0
-        ? cdotConditions.cameras
-        : [],
+      trafficCameras: cameras,
       alternativeRoutes: cdotConditions.alternatives,
       waypoints,
     };
@@ -138,15 +170,31 @@ export async function GET(request: NextRequest) {
     const snowConditions = await getSnowConditions(resortSlug);
     const resortStatus = generateResortStatus();
 
+    // Get route comparison if requested
+    let routeComparison: RouteComparison | null = null;
+    if (includeAlternatives && resortSlug) {
+      routeComparison = await getRouteComparison(
+        startLat,
+        startLng,
+        endLat,
+        endLng,
+        resortSlug
+      );
+    }
+
     return NextResponse.json({
       drive: driveConditions,
       snow: snowConditions,
       resort: resortStatus,
+      roadConditions: apiRoadConditions,
       meta: {
         dataSource: cdotConditions.dataSource,
         routeName: cdotConditions.route?.name,
         passesOnRoute: cdotConditions.passes?.map(p => p.name) || [],
+        hasApiKey: hasValidApiKey(),
+        camerasSource: apiCameras.length > 0 ? 'cdot-api' : 'fallback',
       },
+      ...(routeComparison && { routeComparison }),
     });
   } catch (error) {
     console.error('Conditions API error:', error);

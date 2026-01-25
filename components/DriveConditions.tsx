@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { DriveConditions as DriveConditionsType, TrafficCamera } from '@/types';
+import { DriveConditions as DriveConditionsType, TrafficCamera, RoadCondition } from '@/types';
 import { formatDuration, formatDistance } from '@/lib/utils';
 import {
   Car,
@@ -15,10 +15,12 @@ import {
   X,
   ExternalLink,
   RefreshCw,
+  Thermometer,
 } from 'lucide-react';
 
 interface DriveConditionsProps {
   conditions: DriveConditionsType;
+  roadConditions?: RoadCondition[];
 }
 
 function getStatusConfig(status: 'clear' | 'caution' | 'hazardous') {
@@ -112,6 +114,7 @@ function TrafficCameraImage({
               src={imageUrlWithTimestamp}
               alt={`${camera.name} traffic camera`}
               className={`w-full h-full object-cover transition-opacity ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+              loading="lazy"
               onLoad={() => setIsLoading(false)}
               onError={() => {
                 setIsLoading(false);
@@ -221,21 +224,76 @@ function CameraModal({
   );
 }
 
-export default function DriveConditionsCard({ conditions }: DriveConditionsProps) {
+// Get road condition display config
+function getRoadConditionConfig(condition: RoadCondition['condition']) {
+  switch (condition) {
+    case 'closed':
+      return {
+        label: 'CLOSED',
+        bgColor: 'bg-red-100',
+        textColor: 'text-red-700',
+        borderColor: 'border-red-200',
+        icon: XCircle,
+      };
+    case 'chains-required':
+      return {
+        label: 'Chains Required',
+        bgColor: 'bg-orange-100',
+        textColor: 'text-orange-700',
+        borderColor: 'border-orange-200',
+        icon: Link2,
+      };
+    case 'snow-packed':
+      return {
+        label: 'Snow Packed',
+        bgColor: 'bg-blue-100',
+        textColor: 'text-blue-700',
+        borderColor: 'border-blue-200',
+        icon: CloudSnow,
+      };
+    case 'icy':
+      return {
+        label: 'Icy',
+        bgColor: 'bg-cyan-100',
+        textColor: 'text-cyan-700',
+        borderColor: 'border-cyan-200',
+        icon: Thermometer,
+      };
+    case 'wet':
+      return {
+        label: 'Wet',
+        bgColor: 'bg-sky-100',
+        textColor: 'text-sky-700',
+        borderColor: 'border-sky-200',
+        icon: CloudSnow,
+      };
+    case 'dry':
+    default:
+      return {
+        label: 'Dry',
+        bgColor: 'bg-green-100',
+        textColor: 'text-green-700',
+        borderColor: 'border-green-200',
+        icon: Route,
+      };
+  }
+}
+
+export default function DriveConditionsCard({ conditions, roadConditions }: DriveConditionsProps) {
   const [selectedCamera, setSelectedCamera] = useState<TrafficCamera | null>(null);
   const statusConfig = getStatusConfig(conditions.routeStatus);
 
   return (
     <>
       <CameraModal camera={selectedCamera} onClose={() => setSelectedCamera(null)} />
-    <div className="bg-white rounded-xl shadow-md p-6">
+    <div className="frosted-glass rounded-xl shadow-lg border border-white/30 p-6">
       <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
         <Car className="w-5 h-5 text-powder-500" />
         Drive Conditions
       </h2>
 
       {/* Route summary */}
-      <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
+      <div className="flex items-center justify-between mb-4 pb-4 border-b border-white/50">
         <div>
           <div className="text-2xl font-bold text-slate-800">
             {formatDuration(conditions.duration)}
@@ -254,10 +312,10 @@ export default function DriveConditionsCard({ conditions }: DriveConditionsProps
 
       {/* Chain law warning */}
       {conditions.chainLaw && (
-        <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-3">
-          <Link2 className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+        <div className="mb-4 p-4 bg-gradient-to-r from-orange-100 to-amber-100 border border-orange-200 rounded-lg flex items-start gap-3">
+          <Link2 className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
           <div>
-            <div className="font-medium text-orange-800">Chain Law in Effect</div>
+            <div className="font-semibold text-orange-800">Chain Law in Effect</div>
             <div className="text-sm text-orange-700">
               Chains or adequate traction tires required on this route
             </div>
@@ -297,6 +355,55 @@ export default function DriveConditionsCard({ conditions }: DriveConditionsProps
         </div>
       )}
 
+      {/* Road Conditions from CDOT API */}
+      {roadConditions && roadConditions.length > 0 && (
+        <div className="mb-4">
+          <h3 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <Route className="w-4 h-4" />
+            Current Road Conditions
+          </h3>
+          <div className="space-y-2">
+            {roadConditions.map((rc) => {
+              const config = getRoadConditionConfig(rc.condition);
+              const Icon = config.icon;
+
+              return (
+                <div
+                  key={rc.id}
+                  className={`p-3 rounded-lg border ${config.borderColor} ${config.bgColor} flex items-start gap-3`}
+                >
+                  <Icon className={`w-4 h-4 ${config.textColor} flex-shrink-0 mt-0.5`} />
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-sm font-medium text-slate-800">
+                        {rc.highway}
+                      </div>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${config.bgColor} ${config.textColor}`}>
+                        {config.label}
+                      </span>
+                    </div>
+                    <div className="text-sm text-slate-600 mt-0.5">{rc.description}</div>
+                    <div className="text-xs text-gray-500 mt-1">{rc.location}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
+            <span>Source: CDOT •</span>
+            <a
+              href="https://www.cotrip.org/roadConditions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-powder-600 hover:text-powder-700 inline-flex items-center gap-1"
+            >
+              View all conditions
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </p>
+        </div>
+      )}
+
       {/* Traffic cameras */}
       {conditions.trafficCameras.length > 0 && (
         <div className="mb-4">
@@ -305,17 +412,41 @@ export default function DriveConditionsCard({ conditions }: DriveConditionsProps
             Traffic Cameras
           </h3>
           <p className="text-xs text-gray-500 mb-3">
-            Click a camera to enlarge. Images update every few minutes.
+            View current camera images for passes on your route.
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          {/* Camera cards with COtrip links */}
+          <div className="grid sm:grid-cols-2 gap-3">
             {conditions.trafficCameras.map((camera) => (
-              <TrafficCameraImage
+              <a
                 key={camera.id}
-                camera={camera}
-                onEnlarge={setSelectedCamera}
-              />
+                href={`https://maps.cotrip.org/@-105.9,39.5,9?show=normalCameras`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors border border-slate-200"
+              >
+                <div className="p-2 bg-powder-100 rounded-lg">
+                  <Camera className="w-5 h-5 text-powder-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-slate-700 truncate">{camera.name}</div>
+                  <div className="text-xs text-slate-500 truncate">{camera.location}</div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              </a>
             ))}
           </div>
+          <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
+            <span>View live cameras on</span>
+            <a
+              href="https://maps.cotrip.org/@-105.9,39.5,9?show=normalCameras"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-powder-600 hover:text-powder-700 inline-flex items-center gap-1"
+            >
+              COtrip.org
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </p>
         </div>
       )}
 
